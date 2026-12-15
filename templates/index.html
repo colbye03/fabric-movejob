@@ -88,7 +88,7 @@ small { color: var(--cp-text-muted); }
 .route-illustration .trace { stroke: var(--cp-border-strong); }
 .hero p { color: var(--cp-text-muted); max-width: 48ch; margin-top: .75rem; }
 .hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: 1rem; }
-.hero-actions button { margin-right: 0; }
+.hero-actions .button-link { display: inline-block; font-weight: 600; text-decoration: none; }
 .hero-actions + small { display: block; }
 .route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; color: var(--cp-text-muted); padding-block: .75rem; }
 .route-track { position: relative; border-top: 1px dashed var(--cp-accent); }
@@ -108,7 +108,7 @@ small { color: var(--cp-text-muted); }
 #assessment-result:has(> *) { margin-bottom: 1rem; }
 #assessment-result > p { margin-block: .75rem; }
 label { display: block; margin-block: .5rem; font-weight: 600; }
-input, select, button { font: inherit; border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: .5rem .75rem; background: var(--cp-surface); color: var(--cp-text); }
+input, select, button, .button-link { font: inherit; border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: .5rem .75rem; background: var(--cp-surface); color: var(--cp-text); }
 input, select { display: block; width: 100%; margin-top: .25rem; }
 button { cursor: pointer; font-weight: 600; margin: .25rem .25rem .25rem 0; }
 button:disabled { cursor: wait; opacity: .7; }
@@ -119,7 +119,7 @@ button:disabled { cursor: wait; opacity: .7; }
 [data-status="Blocked"] { --status-color: var(--cp-danger); }
 [data-status="Review"] { --status-color: var(--cp-warning); }
 [data-status="Eligible"] { --status-color: var(--cp-success); }
-.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+.primary, .button-link.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
 .primary:hover:not(:disabled) { background: var(--cp-accent-hover); }
 button:hover:not(:disabled) { border-color: var(--cp-accent-hover); }
 .summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-block: 1rem; }
@@ -163,15 +163,7 @@ footer { border-top: 1px solid var(--cp-border-strong); margin-top: 1.5rem; padd
         {% if not fabric_picker and mode != 'delegated' %}
         <div class="hero-actions">
           {% if entra_live %}
-          <form method="get" action="/fabric">
-            <button class="primary" type="submit" aria-describedby="entra-help">Sign in with Microsoft Entra</button>
-          </form>
-          {% endif %}
-          {% if mode == 'demo' %}
-          <form method="post" action="/">
-            <input type="hidden" name="mode" value="demo">
-            <button type="submit" name="output" value="runbook">Download demo runbook</button>
-          </form>
+          <a class="button-link primary" href="/fabric" aria-describedby="entra-help">Sign in with Microsoft Entra</a>
           {% endif %}
           <a href="#inventory-form">Use your inventory</a>
         </div>

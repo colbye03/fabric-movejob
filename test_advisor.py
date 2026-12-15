@@ -48,6 +48,9 @@ class AdvisorTests(unittest.TestCase):
         with patch("fabric.FabricClient", side_effect=fake_client), ThreadPoolExecutor(max_workers=10) as pool:
             app = create_app(hosted=True, entra_live=True)
             anonymous = app.test_client()
+            landing = anonymous.get("/").get_data(as_text=True)
+            self.assertRegex(landing, r'<a\b[^>]*href="/fabric"[^>]*>Sign in with Microsoft Entra</a>')
+            self.assertNotIn("Download demo runbook", landing)
             self.assertIn("/.auth/login/aad", anonymous.get("/fabric").location)
             self.assertEqual(anonymous.post("/", data={"mode": "delegated"}).status_code, 401)
             list(pool.map(list_for, range(10)))
