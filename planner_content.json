@@ -1,0 +1,356 @@
+{
+  "regions": [
+    {
+      "country": "United States",
+      "names": [
+        "Central US",
+        "East US",
+        "East US 2",
+        "North Central US",
+        "South Central US",
+        "West Central US",
+        "West US",
+        "West US 2",
+        "West US 3"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Australia",
+      "names": [
+        "Australia Central",
+        "Australia Central 2",
+        "Australia East",
+        "Australia Southeast"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Austria",
+      "names": [
+        "Austria East"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Belgium",
+      "names": [
+        "Belgium Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Brazil",
+      "names": [
+        "Brazil South",
+        "Brazil Southeast"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Canada",
+      "names": [
+        "Canada Central",
+        "Canada East"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Chile",
+      "names": [
+        "Chile Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "China (21Vianet)",
+      "names": [
+        "China East",
+        "China East 2",
+        "China East 3",
+        "China North",
+        "China North 2",
+        "China North 3"
+      ],
+      "cloud": "china"
+    },
+    {
+      "country": "Denmark",
+      "names": [
+        "Denmark East"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "France",
+      "names": [
+        "France Central",
+        "France South"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Germany",
+      "names": [
+        "Germany North",
+        "Germany West Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Hong Kong SAR",
+      "names": [
+        "East Asia"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "India",
+      "names": [
+        "Central India",
+        "India South Central",
+        "South India",
+        "West India"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Indonesia",
+      "names": [
+        "Indonesia Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Ireland",
+      "names": [
+        "North Europe"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Israel",
+      "names": [
+        "Israel Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Italy",
+      "names": [
+        "Italy North"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Japan",
+      "names": [
+        "Japan East",
+        "Japan West"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Malaysia",
+      "names": [
+        "Malaysia West",
+        "Southeast Asia 3"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Mexico",
+      "names": [
+        "Mexico Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Netherlands",
+      "names": [
+        "West Europe"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "New Zealand",
+      "names": [
+        "New Zealand North"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Norway",
+      "names": [
+        "Norway East",
+        "Norway West"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Poland",
+      "names": [
+        "Poland Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Qatar",
+      "names": [
+        "Qatar Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Saudi Arabia",
+      "names": [
+        "Saudi Arabia East"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Singapore",
+      "names": [
+        "Southeast Asia"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "South Africa",
+      "names": [
+        "South Africa North",
+        "South Africa West"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "South Korea",
+      "names": [
+        "Korea Central",
+        "Korea South"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Spain",
+      "names": [
+        "Spain Central"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Sweden",
+      "names": [
+        "Sweden Central",
+        "Sweden South"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Switzerland",
+      "names": [
+        "Switzerland North",
+        "Switzerland West"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "Taiwan",
+      "names": [
+        "Taiwan North"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "United Arab Emirates",
+      "names": [
+        "UAE Central",
+        "UAE North"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "United Kingdom",
+      "names": [
+        "UK South",
+        "UK West"
+      ],
+      "cloud": "public"
+    },
+    {
+      "country": "United States (Azure Government)",
+      "names": [
+        "US Gov Arizona",
+        "US Gov Texas",
+        "US Gov Virginia",
+        "US DoD Central",
+        "US DoD East"
+      ],
+      "cloud": "government"
+    }
+  ],
+  "guides": {
+    "notebook": {
+      "steps": "1. Export the public ipynb definition with the included script, or save the notebook using the Fabric UI. Inspect code, outputs and metadata for sensitive content and source IDs. Copy dependencies independently; relink the default lakehouse, environment, paths, connections and job callers. Test with non-production inputs before enabling schedules.",
+      "extra": "\n## Optional Notebook definition script\n\nExtract the pack to a private directory. Use PowerShell 7.4+ and a Fabric API bearer token from an approved Microsoft Entra sign-in. Export requires read/write access to the notebook; create requires Contributor in the destination and supported Fabric capacity. For delegated authentication use Notebook.ReadWrite.All or Item.ReadWrite.All. Supply the token at the secure prompt; do not put it in a command or file.\n\n```powershell\n.\\NotebookMigration.ps1 -ExportDefinition\n```\n\nThis saves only the public definition, not underlying data, permissions, labels, credentials or runtime bindings. The definition itself may contain sensitive code, outputs or metadata; inspect and protect it. Check/remediate embedded source references before running the new notebook. After reviewing the definition and confirming the distinct destination workspace and capacity in Fabric, optionally create a **new** notebook:\n\n```powershell\n.\\NotebookMigration.ps1 -CreateDestination -DestinationWorkspaceId '<destination UUID>' -DestinationName '<new name>' -ReviewedDefinition\n```\n\nIf you already collected the notebook definition in a workspace scan, skip the separate export and pass its private file path as `-DefinitionPath` when creating the destination notebook.\n\nAfter creation, the script reads back the new notebook and checks cell types, order, and exact source text against the submitted definition. JSON string versus line-array formatting does not count as a code change. If verification fails, the script reports the new item ID so you can inspect it without blindly creating another copy. This does not verify outputs, runtime, libraries, permissions, or connections; relink and test those separately.\n\nUse `-WhatIf` to preview either action. The script does not copy the source platform part, automatically run the notebook, overwrite an item, or reassign a workspace. After a timeout or ambiguous create result, inspect Fabric before retrying. Demo scripts refuse to run.\n\n[Get notebook definition](https://learn.microsoft.com/en-us/rest/api/fabric/notebook/items/get-notebook-definition) · [Create notebook](https://learn.microsoft.com/en-us/rest/api/fabric/notebook/items/create-notebook) · [REST long-running operations](https://learn.microsoft.com/en-us/rest/api/fabric/articles/long-running-operation)\n\n"
+    },
+    "lakehouse": {
+      "steps": "1. Inventory Files, Delta tables, shortcuts and consumers. Create a destination lakehouse. Use a Fabric copy job or a reviewed Spark read/write job to copy files and recreate Delta tables as tables, not as loose table files. Recreate shortcuts with approved targets and access. Compare schema, partition counts, row counts, file checksums where applicable, and representative SQL endpoint queries.",
+      "extra": "\n## Lakehouse: copy selected Delta tables with Python\n\n1. Create a new destination Lakehouse of the same layout in an approved workspace. For schema-enabled Lakehouses, create the destination schemas first. In `lakehouse-copy.json`, verify the destination IDs and list physical source tables as `TableName` for non-schema Lakehouses or `schema.TableName` for schema-enabled Lakehouses. Verify these paths and that none are shortcuts; only use empty destination table paths. Confirm cross-region data movement and access with your organization before copying.\n2. Paste `LakehouseCopy.py` into a Fabric PySpark notebook with source read and destination write access. In the next cell, paste the JSON between the quotes below and inspect the plan. Preview makes no Spark calls.\n\n```python\nimport json\nconfig = json.loads(r'''<paste the edited lakehouse-copy.json here>''')\ncopy_delta_tables(spark, config)\n```\n\n3. To copy after review, run `copy_delta_tables(spark, config, apply=True, bindings_reviewed=True)`. The helper checks target paths before copying, pins a Delta version per table, creates only new table paths, and checks column names/types and row counts. Quiesce writes if you need a consistent snapshot across tables. If a batch fails, inspect the destination before retrying; completed tables are retained.\n4. Wait for the destination SQL endpoint to expose the tables, then run `validate-output.sql`. Separately copy approved content under `Files` (for example via Fabric Copy job), recreate shortcuts and grants, and validate business totals and consumers. The helper does not preserve table history, table properties, all constraints/features, Files, or security.\n\n"
+    },
+    "warehouse": {
+      "steps": "1. Capture schema, views, procedures and grants with reviewed DDL. Create the destination warehouse and use Fabric copy activities to load tables in dependency order, preserving data types. Reapply grants and relink consumers to the new SQL endpoint. Compare row counts, key aggregates and query results.",
+      "extra": ""
+    },
+    "dataflowgen2": {
+      "steps": "1. Run the capture command below. Open its private review, remap bindings and parameters, then create a new destination flow from the reviewed definition. Verify the destination in the authoring UI before a test refresh. Rebuild unsupported flows from the Fabric editor; never copy managed staging or treat it as a business output.",
+      "extra": "\n## Dataflow Gen2: capture, remap, deploy, verify\n\nUse PowerShell 7.4+ and a Fabric API bearer token from an approved Microsoft Entra sign-in. Enter it at the secure prompt. The documented definition API requires read/write permissions on the source; create requires Contributor on the destination. Use the delegated Dataflow.ReadWrite.All or Item.ReadWrite.All scope as applicable.\n\n```powershell\n.\\DataflowMigration.ps1 -ExportDefinition\n```\n\nKeep the exported JSON and its `.review.json` private. The review includes decoded Power Query, query names/load flags, connection and gateway references, parameter/destination hints, and source execute/refresh schedules when readable. An unavailable schedule result is **not** an empty schedule; cross-check the Fabric Schedule UI. The hints are not a complete binding parser.\n\n1. Provision destination business outputs and authorized connections in Fabric. Make a separate copy of the review JSON. Edit the decoded text under `definitionText` to update connections, query parameters, source navigation, and every output binding. The summary fields are for review only; changing them does not change the deployment. Compare against the Fabric editor if any binding is unclear. Never bake credentials into the definition.\n2. Verify destination capacity and all read/write targets. Preview this command with `-WhatIf`, then remove it only to create a **new** flow. Unsupported legacy/non-exportable variants require the Fabric UI.\n\n```powershell\n.\\DataflowMigration.ps1 -CreateDestination -DestinationWorkspaceId '<destination UUID>' -DestinationName '<new name>' -ReviewedDefinition -ReviewedDataflowBindings -ReviewedDataflowPath '.\\reviewed.json' -WhatIf\n```\n\n3. Record the new ID. The script compares Power Query and MDF text exactly and compares query metadata as JSON, ignoring formatting and property order. Fabric can add or change a setting when it saves a definition; the script flags that difference. Inspect the reported item before retrying. This is not a refresh or binding test.\n4. In Fabric, inspect every connection, gateway, parameter and destination. Publish if required and manually run a refresh against test inputs and isolated outputs. Compare refresh status and output schema, row counts and business-key totals with a source run on the same inputs. Use `validate-output.sql` once the business tables are visible on their SQL endpoint, or equivalent checks for non-SQL sinks. Enable a reviewed destination schedule only after sign-off. The script never starts refreshes or creates schedules.\n\n[Definition format](https://learn.microsoft.com/en-us/rest/api/fabric/articles/item-management/definitions/dataflow-definition) · [Create Dataflow](https://learn.microsoft.com/en-us/rest/api/fabric/dataflow/items/create-dataflow)\n\n"
+    },
+    "datapipeline": {
+      "steps": "1. Record activities, parameters, triggers and dependencies. Rebuild the pipeline in the destination and remap notebook/item IDs, gateways, connection references and destinations. Leave triggers off until a test run confirms outputs and does not write to source systems unintentionally.",
+      "extra": ""
+    },
+    "semanticmodel": {
+      "steps": "1. Capture model definitions using a supported Power BI authoring or ALM flow for this model. Recreate the required storage format and reload or reconnect the data. Reapply roles, RLS memberships and refresh settings; rebind dependent reports. Compare measures, totals, and RLS results under representative identities.",
+      "extra": ""
+    },
+    "report": {
+      "steps": "1. For a parallel migration, deploy the semantic model first. Redeploy the report using a supported report deployment method and bind it to the destination model. Compare filters, bookmarks and representative visual totals; test as a viewer before updating links.",
+      "extra": ""
+    },
+    "paginatedreport": {
+      "steps": "1. For a parallel migration, deploy the RDL to the destination, update data source and gateway mappings, and compare rendering and exports with representative parameters.",
+      "extra": ""
+    },
+    "eventhouse": {
+      "steps": "1. Create the destination Eventhouse before its KQL databases. Inventory retention and caching policies, database owners, ingestion connections and downstream query clients. Validate KQL queries and ingestion lag before switching producers.",
+      "extra": ""
+    },
+    "kqldatabase": {
+      "steps": "1. Provision the destination Eventhouse first. Capture table schemas, mappings, functions and policies; plan historical backfill separately from live ingestion. Compare row counts by time window and test representative KQL queries before redirecting consumers.",
+      "extra": ""
+    },
+    "eventstream": {
+      "steps": "1. Record source connections, transformation steps and output routes. Recreate the stream with test inputs and destination sinks first. Verify schema, lag, loss and duplicate behavior, then switch producers with a checkpoint and rollback plan.",
+      "extra": ""
+    },
+    "environment": {
+      "steps": "1. Record the Spark runtime, compute settings, published libraries and custom package versions. Rebuild and publish the environment before attaching notebooks or Spark jobs. Verify imports, runtime behavior and access to required package feeds.",
+      "extra": ""
+    },
+    "dataagent": {
+      "steps": "1. Record the instructions and approved data sources. Migrate those sources first, then rebuild the agent with the destination connections and permissions. Test representative prompts and verify both answer correctness and access filtering.",
+      "extra": ""
+    },
+    "mirroredazuredatabrickscatalog": {
+      "steps": "1. Record the Databricks connection and the catalog, schemas and tables selected for mirroring. Provision the destination from the approved upstream source, not from a copy of the Fabric SQL endpoint. Check replication health and representative table availability before rebinding consumers.",
+      "extra": ""
+    },
+    "sqlendpoint": {
+      "steps": "1. Migrate or rebuild the underlying item first. Fabric provisions the destination SQL analytics endpoint; do not copy it as an independent database.\n2. Script user-created views, functions, procedures and SQL grants; recreate applicable objects and permissions on the new endpoint after the base tables appear.\n3. Record the new endpoint and rebind Power BI models, connection strings and SQL clients. Verify table visibility, representative query results, and least-privilege access before switching traffic.",
+      "extra": ""
+    }
+  },
+  "sql": "-- Run each query separately on source and destination against the same snapshot/input.\n-- Replace [dbo].[YourTable] and the schema/table filters with the verified business output.\nSELECT TABLE_SCHEMA, TABLE_NAME, TABLE_TYPE\nFROM INFORMATION_SCHEMA.TABLES ORDER BY TABLE_SCHEMA, TABLE_NAME;\n\nSELECT ORDINAL_POSITION, COLUMN_NAME, DATA_TYPE, IS_NULLABLE,\n       CHARACTER_MAXIMUM_LENGTH, NUMERIC_PRECISION, NUMERIC_SCALE, DATETIME_PRECISION\nFROM INFORMATION_SCHEMA.COLUMNS\nWHERE TABLE_SCHEMA = 'dbo' AND TABLE_NAME = 'YourTable'\nORDER BY ORDINAL_POSITION;\n\nSELECT COUNT_BIG(*) AS row_count FROM [dbo].[YourTable];\n\n-- Optional: replace BusinessKey, Amount and EventDate with actual columns.\n-- SELECT [BusinessKey], COUNT_BIG(*) AS occurrences FROM [dbo].[YourTable]\n-- GROUP BY [BusinessKey] HAVING COUNT_BIG(*) > 1;\n-- SELECT CAST([EventDate] AS date) AS day, COUNT_BIG(*) AS rows_per_day,\n--        SUM(CAST([Amount] AS decimal(38, 4))) AS amount_total\n-- FROM [dbo].[YourTable] GROUP BY CAST([EventDate] AS date) ORDER BY day;\n\n-- Inventory user-authored SQL modules (review scripts and permissions before recreating).\nSELECT SCHEMA_NAME(o.schema_id) AS schema_name, o.name, o.type_desc, m.definition\nFROM sys.sql_modules AS m JOIN sys.objects AS o ON o.object_id = m.object_id\nWHERE o.is_ms_shipped = 0 ORDER BY schema_name, o.name;\n",
+  "kql": "// Run in each database. Replace the table, timestamp column and fixed UTC window.\nYourTable | getschema\n\nYourTable\n| where EventTime >= datetime(2026-01-01) and EventTime < datetime(2026-01-02)\n| summarize Rows=count(), FirstEvent=min(EventTime), LastEvent=max(EventTime) by bin(EventTime, 1h)\n| order by EventTime asc\n"
+}

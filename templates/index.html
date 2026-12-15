@@ -1,0 +1,190 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<script>
+  (() => {
+    const param = new URLSearchParams(window.location.search).get("clawpilotTheme");
+    const theme =
+      param || (window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+    document.documentElement.setAttribute("data-theme", theme);
+  })();
+</script>
+<title>Fabric Move Advisor</title>
+<style>
+:root {
+  color-scheme: light;
+  --cp-bg: #f7f4ef;
+  --cp-bg-elevated: #fcfbf8;
+  --cp-surface: #ffffff;
+  --cp-surface-soft: #f5f5f5;
+  --cp-border: #dedede;
+  --cp-border-strong: #919191;
+  --cp-text: #242424;
+  --cp-text-muted: #5c5c5c;
+  --cp-text-soft: #6f6f6f;
+  --cp-accent: #b11f4b;
+  --cp-accent-hover: #9a1a41;
+  --cp-accent-soft: rgba(177, 31, 75, 0.08);
+  --cp-accent-fg: #ffffff;
+  --cp-success: #16a34a;
+  --cp-danger: #dc2626;
+  --cp-warning: #f59e0b;
+  --cp-link: #0078d4;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.12);
+  --cp-overlay: rgba(255, 255, 255, 0.8);
+  --cp-panel: rgba(255, 255, 255, 0.86);
+  --cp-panel-strong: rgba(255, 255, 255, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.55);
+  --cp-highlight: rgba(177, 31, 75, 0.12);
+}
+html[data-theme="dark"] {
+  color-scheme: dark;
+  --cp-bg: #3d3b3a;
+  --cp-bg-elevated: #343231;
+  --cp-surface: #292929;
+  --cp-surface-soft: #2e2e2e;
+  --cp-border: #474747;
+  --cp-border-strong: #5f5f5f;
+  --cp-text: #dedede;
+  --cp-text-muted: #919191;
+  --cp-text-soft: #b0b0b0;
+  --cp-accent: #fd8ea1;
+  --cp-accent-hover: #fb7b91;
+  --cp-accent-soft: rgba(253, 142, 161, 0.14);
+  --cp-accent-fg: #1a1a1a;
+  --cp-success: #4ade80;
+  --cp-danger: #f87171;
+  --cp-warning: #fbbf24;
+  --cp-link: #4da6ff;
+  --cp-shadow: 0 18px 48px rgba(0, 0, 0, 0.32);
+  --cp-overlay: rgba(41, 41, 41, 0.72);
+  --cp-panel: rgba(41, 41, 41, 0.72);
+  --cp-panel-strong: rgba(41, 41, 41, 0.96);
+  --cp-sheen: rgba(255, 255, 255, 0.04);
+  --cp-highlight: rgba(253, 142, 161, 0.14);
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
+main { max-width: 76rem; margin: auto; padding: 2rem 1rem; }
+h1, h2, p { margin: 0 0 .5rem; }
+a { color: var(--cp-link); }
+small { color: var(--cp-text-muted); }
+.card { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: 1rem; margin-block: 1rem; }
+.eyebrow { color: var(--cp-accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
+.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 22rem),1fr)); gap: 1rem; }
+label { display: block; margin-block: .5rem; font-weight: 600; }
+input, button { font: inherit; border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: .5rem .75rem; background: var(--cp-surface); color: var(--cp-text); }
+input { display: block; width: 100%; }
+button { cursor: pointer; margin: .25rem .25rem .25rem 0; }
+.primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
+button:hover { border-color: var(--cp-accent-hover); }
+.summary { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem; }
+.stat { padding: .5rem .75rem; background: var(--cp-accent-soft); border-radius: .625rem; }
+.table-wrap { overflow-x: auto; }
+table { width: 100%; border-collapse: collapse; text-align: left; }
+td, th { padding: .75rem; border-bottom: 1px solid var(--cp-border); vertical-align: top; }
+th { background: var(--cp-surface-soft); }
+.error { border-color: var(--cp-danger); }
+</style>
+</head>
+<body>
+<main>
+  <header>
+    <p class="eyebrow">Read-only pilot</p>
+    <h1>Fabric Move Advisor</h1>
+    <p>Find cross-region workspace blockers and build a handoff without changing Fabric.</p>
+  </header>
+  <div id="assessment-result" aria-live="polite">
+  {% if error %}<p class="card error" role="alert">{{ error }}</p>{% endif %}
+  {% if result %}
+  <section class="card" aria-labelledby="verdict">
+    <p class="eyebrow">{{ result.origin }}</p>
+    <h2 id="verdict">{{ result.verdict }}</h2>
+    <p>{{ result.name }} | {{ result.source or 'Unknown source region' }} to {{ result.destination or 'Unknown destination region' }}</p>
+    <p>Click <strong>Download workspace ZIP</strong> below for the scripts and per-item guides. The standalone runbook is Markdown only.</p>
+    <div class="summary">{% for status, count in result.counts.items() %}<span class="stat"><strong>{{ count }}</strong> {{ status }}</span>{% endfor %}</div>
+    <ul>{% for blocker in result.blockers %}<li><strong>{{ blocker }}</strong></li>{% endfor %}
+      {% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
+    <div class="table-wrap">
+      <table>
+        <thead><tr><th>Item</th><th>Status</th><th>Evidence</th><th>Definition</th><th>Next action</th><th>In the ZIP</th></tr></thead>
+        <tbody>
+        {% for row in result.rows %}
+          <tr><td>{{ row.name }}<br><small>{{ row.kind }}</small></td><td>{{ row.status }}</td><td>{{ row.reason }}</td><td>{{ row.definition }}</td><td>{{ row.action }}</td><td>{{ row.helpers | join(', ') if row.helpers else ('Managed staging: guide only' if row.managed else 'Guide only') }}</td></tr>
+        {% endfor %}
+        </tbody>
+      </table>
+    </div>
+  </section>
+  {% endif %}
+  </div>
+  <div class="grid">
+    <section class="card">
+      <h2>Try the demo or use your inventory</h2>
+      <form id="inventory-form" method="post" enctype="multipart/form-data">
+        <label>Inventory JSON <input type="file" name="inventory" accept=".json,application/json"></label>
+        <small>Leave blank to try the demo.</small>
+        <div class="grid">
+          <label>Source capacity region <input name="source_region" list="azure-regions" maxlength="100" placeholder="Use inventory default" value="{{ controls.source_region }}"></label>
+          <label>Destination capacity region <input name="destination_region" list="azure-regions" maxlength="100" placeholder="Use inventory default" value="{{ controls.destination_region }}"></label>
+        </div>
+        <datalist id="azure-regions">
+          {% for group in regions %}{% for name in group.names %}
+          <option value="{{ name }}" label="{{ group.country }}"></option>
+          {% endfor %}{% endfor %}
+        </datalist>
+        <label>Destination workspace ID <input name="destination_id" maxlength="36" placeholder="Optional; used for mapping" value="{{ controls.destination_id }}"></label>
+        <button class="primary" type="submit">Assess</button>
+        <button type="submit" name="output" value="runbook">Download runbook</button>
+        <button type="submit" name="output" value="zip">Download workspace ZIP</button>
+      </form>
+      <p><a href="/sample-inventory.json">Sample inventory JSON</a> · <a href="/inventory-tools.zip">Local inventory and definition tools</a></p>
+      {% if hosted %}
+      <small>This site is public. Use synthetic or sanitized inventory only. Do not upload confidential names, real identifiers, definitions, or credentials. Python processes the input on this server.</small>
+      {% else %}
+      <small>Only upload approved inventory metadata. Python processes it on this server; the app does not retain uploads.</small>
+      {% endif %}
+    </section>
+    {% if local_live %}
+    <section class="card">
+      <h2>Assess live workspaces</h2>
+      <p>Uses your local Azure CLI identity to look up inventory, capacity regions and actual model storage.</p>
+      <form method="post">
+        <input type="hidden" name="mode" value="live">
+        <label>Source workspace URL or UUID <input name="source" placeholder="Workspace URL or UUID" required></label>
+        <label>Destination workspace URL or UUID <input name="destination" placeholder="Workspace URL or UUID" required></label>
+        <button class="primary" type="submit">Run read-only assessment</button><button type="submit" name="output" value="zip">Assess and download ZIP</button>
+      </form>
+    </section>
+    {% endif %}
+  </div>
+  <footer><a href="{{ docs }}">Microsoft Fabric reassignment rules</a> | Not a migration execution or approval tool.</footer>
+</main>
+<script>
+  const form = document.getElementById("inventory-form");
+  const result = document.getElementById("assessment-result");
+  form.addEventListener("submit", async event => {
+    if (event.submitter?.name === "output") return;
+    event.preventDefault();
+    const submit = event.submitter || form.querySelector(".primary");
+    const data = new FormData(form);
+    submit.disabled = true;
+    result.textContent = "Assessing inventory...";
+    try {
+      const response = await fetch(form.action, { method: "POST", body: data });
+      const page = new DOMParser().parseFromString(await response.text(), "text/html");
+      const next = page.getElementById("assessment-result");
+      if (!next) throw new Error(`Assessment failed (HTTP ${response.status}).`);
+      result.replaceChildren(...next.childNodes);
+      result.scrollIntoView({ block: "start" });
+    } catch (error) {
+      result.textContent = error.message || "Assessment could not be completed.";
+    } finally {
+      submit.disabled = false;
+    }
+  });
+</script>
+</body>
+</html>
