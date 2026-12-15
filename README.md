@@ -16,8 +16,8 @@ python .\app.py
 Open <http://127.0.0.1:8780>. Try the synthetic demo or upload MoveCheck inventory JSON. Select the regions, optionally supply a destination workspace ID, and download a Markdown runbook or a ZIP with a master mapping, per-item guides, the existing Notebook/Dataflow PowerShell and Lakehouse Python helpers, and applicable SQL/KQL verification. The scripts run only on the operator's side. No definition payloads or credentials are included. Uploaded metadata is processed by Python on the app server, not entirely in the browser. There is no database or application-level retention.
 
 1. **Start with the demo.** It includes a report, small- and large-format semantic models, a Notebook, a Lakehouse, a confirmed Dataflow Gen2, and a Dataflow whose generation is unknown.
-2. **Compare two regions.** Read the evidence next to each finding. A `PremiumFiles` model blocks in-place cross-region reassignment; that value is a storage format, not a size measurement. A generic `Dataflow` stays under review until its generation is confirmed.
-3. **Download workspace ZIP** and open `workspace-runbook.md`. The root `dependency-map.csv` tracks source and destination IDs. Each `items/<name>-<id>/` folder has its own guide and applicable helpers. The standalone Markdown download does not contain scripts.
+2. **Compare two regions.** Read the evidence next to each finding. A `PremiumFiles` model blocks in-place cross-region reassignment; that value is a storage format, not a size measurement. A generic `Dataflow` stays under review until its generation is confirmed. Use **Download demo runbook** to see a complete example without signing in or uploading anything.
+3. **Download workspace ZIP** and open `workspace-runbook.md`. It walks through the verdict, preflight checks, per-item migration steps, validation, cutover, and rollback with Markdown checkboxes. The root `dependency-map.csv` tracks source and destination IDs. Each `items/<name>-<id>/` folder has its own guide and applicable helpers. **Download runbook** gives you the same checklist without scripts or guides.
 
 | Workload | What the ZIP gives you | What still needs validation |
 |---|---|---|
@@ -67,6 +67,8 @@ The decision rules follow Microsoft's [workspace capacity reassignment guidance]
 
 These are CLI-only and excluded from the hosted package. Both default to preview. `PremiumFiles` is a storage mode, not a byte count. To estimate imported model size before considering conversion, use [XMLA/SSMS model properties or storage DMVs](https://learn.microsoft.com/en-us/fabric/enterprise/powerbi/service-premium-large-models#checking-semantic-model-size), compare against applicable limits, and confirm the model can refresh in small format. An estimate is not proof of fit.
 
+For a manual size check, connect SSMS to the authorized workspace's XMLA endpoint and select the specific model. Verify the workspace and model IDs, then record the model properties estimate or sum `DICTIONARY_SIZE` and segment `USED_SIZE` using Microsoft's documented storage queries. Record the timestamp and method along with the estimate. Do not treat an empty result or an access error as zero bytes. For DirectQuery or Direct Lake, this is not a measurement of the underlying source or OneLake data. Keep this estimate separate from `actualStorage` and from the reassignment verdict.
+
 ```powershell
 python .\model_operator.py convert-small '<workspace>' '<model-id>'
 python .\model_operator.py redeploy '<source>' '<destination>' 'New model name' '.\reviewed.definition.json'
@@ -87,6 +89,14 @@ python .\build_pilot.py .\fabric-move-advisor.zip
 ```
 
 Enable `SCM_DO_BUILD_DURING_DEPLOYMENT=true` for ZIP build automation and set the startup command to `python app.py --app-service`. Deploy the allowlisted ZIP to the approved app. Verify that visitors without cookies can load the demo and download a handoff ZIP, and that live mode is rejected. Hosted mode supports demo and inventory upload only; per-user delegated Fabric and Power BI access requires separate app registration and consent.
+
+### Optional Entra-connected pilot
+
+Use a **separate** App Service to preserve the public demo. Build its package with `python .\build_pilot.py .\entra-pilot.zip --entra-pilot`. Configure App Service Authentication to allow anonymous requests, enable the Microsoft Entra provider with a single-tenant registration and the token store, and request only the Fabric delegated scopes `Workspace.Read.All` and `Capacity.Read.All`. Follow tenant consent rules; don't grant application permissions. Enable HTTPS and set `MOVEADVISOR_ENTRA_LIVE=1` only after verifying that App Service authenticates users and injects its protected identity headers. Never expose the Python listener directly or enable this mode behind a proxy that forwards client-supplied identity headers.
+
+Visitors can try the demo without signing in. Select **Sign in with Microsoft Entra** at the top of the page to list workspaces using your App Service session. The source and destination dropdowns show the capacity region next to each workspace name, or **Region unavailable** if Fabric does not return one. Select a source and destination, then assess or download the inventory and handoff. The Flask app uses a fresh client per request, never stores tokens in app code, and does not fall back to a shared identity. This pilot requests a Fabric token only; model storage verification through Power BI is separate and stays unconfirmed. Keep exported inventories private.
+
+The results page lists **Eligible**, then **Needs review**, then **Not eligible**. Model evidence identifies **Small storage format (Abf)** or **Large storage format (PremiumFiles)** when known, not model size in bytes. Select **Back to workspace selection** to assess another route. **Download assessment log** saves a JSON snapshot of the assessment time, regions, verdict, counts, blockers and warnings. It does not include credentials, user identifiers, workspace IDs, or raw authentication logs.
 
 ## Verify
 

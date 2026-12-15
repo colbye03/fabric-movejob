@@ -137,12 +137,14 @@ def assess(inventory, *, origin="Uploaded inventory", source_region="", destinat
             actual = storage(item.get("storageFormat")) if evidence is None else storage(evidence.get("actual"))
             target = storage(evidence.get("target")) if evidence is not None else None
             provenance = "Supplied storage format" if evidence is None else "Actual storage"
-            if actual is None or (evidence is not None and evidence.get("status", "Verified") != "Verified") or (target and target != actual):
-                reason = "Actual storage unavailable or conversion not confirmed."
+            if actual is None or (evidence is not None and evidence.get("status", "Verified") != "Verified"):
+                reason = "Storage format unverified. Check the semantic model's actual storage in Power BI."
+            elif target and target != actual:
+                reason = f"{provenance}: {actual}. Conversion to {target} is not confirmed."
             elif actual == "PremiumFiles":
-                state, reason = "Blocked", f"{provenance}: PremiumFiles. This is not a size measurement."
+                state, reason = "Blocked", f"{provenance}: Large storage format (PremiumFiles). This is not a size measurement."
             else:
-                state, reason = "Eligible", f"{provenance}: Abf (small format)."
+                state, reason = "Eligible", f"{provenance}: Small storage format (Abf)."
             action = MODEL if state != "Eligible" else "Verify refresh, measures and report bindings after reassignment."
         elif item_type in ALLOWED:
             state, reason = "Eligible", "Item type is on Microsoft's cross-region allowlist."
@@ -201,16 +203,96 @@ def safe(value):
 
 
 def runbook(result):
-    notes = [f"# {safe(result['name'])}", result["verdict"],
-             f"Evidence: {result['origin']}. Route: {safe(result['source'])} -> {safe(result['destination'])}.",
-             f"Source workspace: `{result['id']}`. Destination: `{result['destination_id'] or 'not supplied'}`.",
-             "Synthetic demo. Do not use these IDs against a tenant." if result["synthetic"] else
-             "Inventory and capacity findings are not authorization to migrate.",
-             *result["blockers"], *result["warnings"], DOCS]
-    for row in result["rows"]:
-        notes.append(f"- {safe(row['name'])} (`{row['id']}`): {row['status']}. {row['reason']} {row['action']}")
-        notes.append(f"  Definition: {safe(row['definition'])}")
-    notes.append("Keep the source running until sign-off. Do not copy managed staging or overwrite existing items.")
+    groups = (("Eligible", "Eligible"), ("Review", "Needs review"), ("Blocked", "Not eligible"))
+    counts = " | ".join(f"**{label}:** {result['counts'][status]}" for status, label in groups)
+    notes = [
+        f"# Fabric migration runbook: {safe(result['name'])}",
+        ("> **Synthetic demo.** Practice with this example; never use its IDs against a tenant."
+         if result["synthetic"] else
+         "> **Preflight, not approval.** Run this plan with your migration owner and workload owners."),
+        "## 1. Read the assessment",
+        f"**Workspace verdict:** {result['verdict']}\n\n{counts}",
+        f"- **Route:** {safe(result['source'] or 'Unknown source region')} to "
+        f"{safe(result['destination'] or 'Unknown destination region')}\n"
+        f"- **Source workspace:** `{result['id']}`\n"
+        f"- **Destination workspace:** `{result['destination_id'] or 'Not supplied'}`\n"
+        f"- **Evidence source:** {safe(result['origin'])}",
+        "Eligible means the item is a candidate for in-place reassignment, not that the whole workspace can move. "
+        "Resolve every review and workspace blocker before approving reassignment. If a blocker remains, "
+        "plan a parallel migration into a separate destination instead.",
+    ]
+    for heading, checks in (("Blocking workspace checks", result["blockers"]),
+                            ("Evidence to verify", result["warnings"])):
+        if checks:
+            notes.extend((f"### {heading}", "\n".join(f"- [ ] {safe(check)}" for check in checks)))
+    notes.extend((
+        "## 2. Prepare the move",
+        "- [ ] Name the migration owner and a validation owner for each workload. Record the change window, "
+        "approvers, tolerances and rollback criteria.\n"
+        "- [ ] Verify the route in Fabric. For a parallel move, confirm the destination workspace ID, "
+        "capacity, access and empty targets before running helpers.\n"
+        "- [ ] Record dependencies and baseline results: schedules, connections, permissions, "
+        "row counts, key totals and a representative consumer test. Never include credentials in the handoff.\n"
+        "- [ ] For a parallel move, start with destination data stores and environments, then dependent "
+        "flows, notebooks and pipelines, then models and reports. Use the actual dependencies to set the order.",
+        "Download the **workspace ZIP** for the per-item guides and helpers referenced below. "
+        "Use `dependency-map.csv` to record destination IDs and who verified them. "
+        "The pack does not contain actual backups, data, definition payloads or credentials.",
+        "## 3. Work through each item",
+    ))
+    by_id = {row["id"]: row for row in result["rows"]}
+    if not by_id:
+        notes.append("No items were supplied. Verify inventory coverage before making a move decision.")
+    for status, label in groups:
+        rows = [row for row in result["rows"] if row["status"] == status]
+        if not rows:
+            continue
+        notes.append(f"### {label} ({len(rows)})")
+        for row in rows:
+            path = item_folder(row)
+            notes.extend((
+                f"#### {safe(row['name'])} ({safe(row['kind'])})",
+                f"**Finding:** {safe(row['reason'])}  \n"
+                f"**Source item:** `{row['id']}`  \n"
+                f"**Definition evidence:** {safe(row['definition'])}",
+            ))
+            parent = by_id.get(row["parent"])
+            if parent:
+                notes.append(f"**Depends on Lakehouse:** {safe(parent['name'])} (`{parent['id']}`).")
+            if row["mapped"]:
+                notes.append(f"**Proposed destination item:** `{row['mapped']}` (verify in Fabric).")
+            if status == "Review":
+                notes.append("- [ ] Resolve before proceeding: " + safe(row["action"]))
+            elif status == "Eligible":
+                notes.append("- [ ] If reassigning in place, keep the existing item, verify it after the move "
+                             "and record the results against its existing ID.")
+            elif row["item_type"] == "semanticmodel":
+                notes.append("- [ ] If the model owner approves conversion instead of a parallel move, "
+                             "verify size and capacity limits first. Confirm `actualStorage=Abf` after conversion, "
+                             "test refresh and queries, then reassess the workspace.")
+            if not row["managed"]:
+                notes.append("For an approved parallel migration:")
+            verification = ("Record the flow test and confirm Fabric created the required staging."
+                            if row["managed"] else
+                            "Record the destination item ID and validation results in the dependency map.")
+            notes.append("\n".join(f"- [ ] {step}" for step in (*item_steps(row), verification)))
+            files = ", ".join(f"`{helper}`" for helper in row["helpers"])
+            notes.append(f"**In the ZIP:** `{path}/README.md`"
+                         + (f" with {files}." if files else " (guide only)."))
+    notes.extend((
+        "## 4. Validate and cut over",
+        "- [ ] Compare the destination with the captured baseline: data counts and totals, refreshes or job outputs, "
+        "report results and access as representative users. Record any differences and get owner sign-off.\n"
+        "- [ ] Keep destination schedules and production writes off until approved. During cutover, "
+        "pause source producers as agreed and reconcile final changes before enabling destination schedules "
+        "or switching users and downstream connections.\n"
+        "- [ ] If validation fails, stop the cutover. For a parallel move, disable destination schedules, "
+        "restore source connections and reconcile any writes made to the destination before resuming the source. "
+        "For in-place reassignment, follow the approved capacity rollback plan; do not assume reassignment back is supported.\n"
+        "- [ ] Keep the source and capacity available through the agreed monitoring window. Do not retire anything "
+        "until the workload owners sign off and the retention decision is approved.",
+        f"[Microsoft Fabric capacity reassignment guidance]({DOCS})",
+    ))
     return "\n\n".join(notes) + "\n"
 
 
@@ -228,6 +310,22 @@ def mapping_csv(result, rows):
 def download_stem(name, item_id, fallback):
     slug = re.sub(r"[\W_]+", "-", name.casefold()).strip("-")[:40].rstrip("-") or fallback
     return f"{slug}-{item_id}"
+
+
+def item_folder(row):
+    return "items/" + download_stem(row["name"], row["id"], "item")
+
+
+def item_steps(row):
+    if row["managed"]:
+        return [
+            "Do not copy managed staging. Rebuild Dataflow Gen2 and its business outputs instead.",
+            "Let Fabric create staging and validate the flow against isolated test inputs and outputs.",
+        ]
+    guide = CONTENT["guides"].get(row["item_type"], {})
+    steps = guide.get("steps", "Confirm a supported export or rebuild method with the workload owner.")
+    result = [re.sub(r"^\d+\. ", "", line) for line in steps.splitlines() if line.strip()]
+    return result
 
 
 def staging(row):
@@ -260,17 +358,14 @@ def handoff(result):
         archive.writestr("workspace-runbook.md", runbook(result))
         archive.writestr("dependency-map.csv", mapping_csv(result, result["rows"]))
         for row in result["rows"]:
-            folder = "items/" + download_stem(row["name"], row["id"], "item")
+            folder = item_folder(row)
             kind = row["item_type"]
             parent = by_id.get(row["parent"])
             managed = row["managed"]
             helpers = row["helpers"]
             guide = CONTENT["guides"].get(kind, {})
-            steps = guide.get("steps", "Confirm a supported export or rebuild method with the workload owner.")
-            if managed:
-                steps = ("Do not copy managed staging. Rebuild the Dataflow Gen2 and its business outputs first. "
-                         "Let Fabric create staging and validate the flow against isolated test inputs and outputs.")
-            elif kind == "semanticmodel":
+            steps = "\n".join(f"{index}. {step}" for index, step in enumerate(item_steps(row), 1))
+            if kind == "semanticmodel":
                 steps += "\n\n" + MODEL
             evidence = f"\n\nParent Lakehouse (inventory endpoint mapping): {safe(parent['name'])} (`{parent['id']}`)." if parent else ""
             extra = guide.get("extra", "") if not managed else ""

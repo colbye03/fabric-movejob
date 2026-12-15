@@ -62,6 +62,7 @@ class FabricClient:
                     raise ServiceError("Unexpected service response.")
                 return response.status, response.headers, payload
         except HTTPError as error:
+            error.close()
             raise ServiceError(f"Microsoft service returned HTTP {error.code}.") from error
         except (URLError, TimeoutError, ValueError) as error:
             raise ServiceError("Microsoft service request failed or returned invalid JSON.") from error
@@ -94,7 +95,11 @@ class FabricClient:
             raise ServiceError("Actual storage was unavailable or did not match the model ID.")
         return dict(actual=actual.get("storageMode"), target=data.get("targetStorageMode"))
 
-    def inventory(self, source, destination):
+    def workspaces(self):
+        return [(identifier(item["id"]), item["displayName"], item.get("capacityRegion"))
+                for item in self.pages("workspaces")]
+
+    def inventory(self, source, destination, *, power_bi_storage=True):
         workspace = self.request(f"workspaces/{source}")[2]
         target = self.request(f"workspaces/{destination}")[2]
         capacities = {capacity["id"]: capacity for capacity in self.pages("capacities")}
@@ -103,11 +108,13 @@ class FabricClient:
         warnings = []
         if target_capacity.get("state") != "Active":
             warnings.append("Destination capacity is not active or not visible to this identity.")
+        if not power_bi_storage:
+            warnings.append("This sign-in reads Fabric inventory only. Semantic model storage requires separate Power BI access.")
         items = []
         for item in self.pages(f"workspaces/{source}/items?recursive=true"):
             if len(items) == 500:
                 raise ServiceError("Workspace exceeded the 500-item pilot limit.")
-            if item.get("type") == "SemanticModel":
+            if power_bi_storage and item.get("type") == "SemanticModel":
                 try:
                     item["storageEvidence"] = self.model(source, identifier(item["id"]))
                 except ServiceError as error:

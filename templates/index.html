@@ -66,62 +66,193 @@ html[data-theme="dark"] {
   --cp-highlight: rgba(253, 142, 161, 0.14);
 }
 * { box-sizing: border-box; }
-body { margin: 0; background: var(--cp-bg); color: var(--cp-text); font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif; }
-main { max-width: 76rem; margin: auto; padding: 2rem 1rem; }
+body {
+  margin: 0;
+  background-color: var(--cp-bg);
+  background-image: radial-gradient(circle, color-mix(in srgb, var(--cp-border-strong) 42%, var(--cp-bg)) .75px, var(--cp-bg) .85px);
+  background-size: 20px 20px;
+  color: var(--cp-text);
+  font: 1rem/1.5 "Segoe UI", Aptos, Calibri, -apple-system, BlinkMacSystemFont, sans-serif;
+}
+main { max-width: 84rem; margin: auto; padding: 0 clamp(1rem, 4vw, 3rem) 2rem; }
 h1, h2, p { margin: 0 0 .5rem; }
+h1 { font-size: clamp(2.25rem, 6vw, 4.5rem); line-height: 1.02; letter-spacing: -.055em; }
+h2 { font-size: 1.35rem; letter-spacing: -.025em; }
 a { color: var(--cp-link); }
 small { color: var(--cp-text-muted); }
-.card { background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: 1rem; margin-block: 1rem; }
-.eyebrow { color: var(--cp-accent); font-weight: 700; text-transform: uppercase; letter-spacing: .08em; }
-.grid { display: grid; grid-template-columns: repeat(auto-fit,minmax(min(100%, 22rem),1fr)); gap: 1rem; }
+.masthead { padding-block: 1rem 2rem; }
+.masthead-bar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .5rem 1.5rem; border-bottom: 1px solid var(--cp-border-strong); padding-block: .5rem .75rem; }
+.masthead-bar p, .route span { margin: 0; }
+.hero { position: relative; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1fr) minmax(14rem, .45fr); gap: 1.5rem 2rem; align-items: end; padding-top: clamp(1.5rem, 5vw, 3.5rem); }
+.route-illustration { position: absolute; z-index: -1; top: .25rem; right: 0; width: min(38%, 27rem); height: calc(100% - 2.75rem); color: var(--cp-accent); opacity: .44; pointer-events: none; }
+.route-illustration .trace { stroke: var(--cp-border-strong); }
+.hero p { color: var(--cp-text-muted); max-width: 48ch; margin-top: .75rem; }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: .25rem .75rem; margin-top: 1rem; }
+.hero-actions button { margin-right: 0; }
+.hero-actions + small { display: block; }
+.route { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .75rem; color: var(--cp-text-muted); padding-block: .75rem; }
+.route-track { position: relative; border-top: 1px dashed var(--cp-accent); }
+.route-track::before, .route-track::after { content: ""; position: absolute; top: -.25rem; width: .5rem; height: .5rem; border: 1px solid var(--cp-accent); background: var(--cp-bg); }
+.route-track::before { left: 0; }
+.route-track::after { right: 0; background: var(--cp-accent); }
+.card { min-width: 0; background: var(--cp-surface); border: 1px solid var(--cp-border); border-radius: 16px; padding: clamp(1rem, 2.5vw, 1.5rem); }
+.card > p:not(.eyebrow) { color: var(--cp-text-muted); }
+.eyebrow, .route { font: 700 .75rem/1.5 Consolas, "Courier New", Courier, monospace; text-transform: uppercase; letter-spacing: .09em; }
+.eyebrow { color: var(--cp-accent); }
+.grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr)); gap: .75rem; }
+.grid > label { min-width: 0; }
+.intake { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr)); gap: 1rem; }
+.intake > section { border-top: 3px solid var(--cp-border-strong); }
+.intake > .connect { border-top-color: var(--cp-accent); }
+#assessment-result { scroll-margin-top: 1rem; }
+#assessment-result:has(> *) { margin-bottom: 1rem; }
+#assessment-result > p { margin-block: .75rem; }
 label { display: block; margin-block: .5rem; font-weight: 600; }
-input, button { font: inherit; border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: .5rem .75rem; background: var(--cp-surface); color: var(--cp-text); }
-input { display: block; width: 100%; }
-button { cursor: pointer; margin: .25rem .25rem .25rem 0; }
+input, select, button { font: inherit; border: 1px solid var(--cp-border-strong); border-radius: .625rem; padding: .5rem .75rem; background: var(--cp-surface); color: var(--cp-text); }
+input, select { display: block; width: 100%; margin-top: .25rem; }
+button { cursor: pointer; font-weight: 600; margin: .25rem .25rem .25rem 0; }
+button:disabled { cursor: wait; opacity: .7; }
+:where(a, button, input, select):focus-visible, .table-wrap:focus-visible { outline: 2px solid var(--cp-accent); outline-offset: 3px; }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: .5rem; margin-block: .75rem; }
+.actions form { margin: 0; }
+.group-heading th, .stat { border-inline-start: 3px solid var(--status-color); }
+[data-status="Blocked"] { --status-color: var(--cp-danger); }
+[data-status="Review"] { --status-color: var(--cp-warning); }
+[data-status="Eligible"] { --status-color: var(--cp-success); }
 .primary { background: var(--cp-accent); color: var(--cp-accent-fg); border-color: var(--cp-accent); }
-button:hover { border-color: var(--cp-accent-hover); }
-.summary { display: flex; flex-wrap: wrap; gap: .75rem; margin-block: .75rem; }
-.stat { padding: .5rem .75rem; background: var(--cp-accent-soft); border-radius: .625rem; }
-.table-wrap { overflow-x: auto; }
-table { width: 100%; border-collapse: collapse; text-align: left; }
+.primary:hover:not(:disabled) { background: var(--cp-accent-hover); }
+button:hover:not(:disabled) { border-color: var(--cp-accent-hover); }
+.summary { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: .5rem; margin-block: 1rem; }
+.stat { min-width: 0; padding: .5rem .75rem; background: var(--cp-surface-soft); font-size: .875rem; }
+.stat strong { display: block; font-size: 1.5rem; line-height: 1.2; font-variant-numeric: tabular-nums; }
+.table-wrap { overflow-x: auto; border: 1px solid var(--cp-border); }
+table { width: 100%; min-width: 58rem; border-collapse: collapse; text-align: left; overflow-wrap: anywhere; }
 td, th { padding: .75rem; border-bottom: 1px solid var(--cp-border); vertical-align: top; }
 th { background: var(--cp-surface-soft); }
 .error { border-color: var(--cp-danger); }
+footer { border-top: 1px solid var(--cp-border-strong); margin-top: 1.5rem; padding-top: .75rem; color: var(--cp-text-muted); font-size: .875rem; }
+@media (max-width: 42rem) {
+  .hero { grid-template-columns: minmax(0, 1fr); gap: .75rem; }
+  .route-illustration { display: none; }
+}
+@media (forced-colors: active) {
+  body { background-image: none; }
+  .route-illustration { display: none; }
+}
 </style>
 </head>
 <body>
 <main>
-  <header>
-    <p class="eyebrow">Read-only pilot</p>
-    <h1>Fabric Move Advisor</h1>
-    <p>Find cross-region workspace blockers and build a handoff without changing Fabric.</p>
+  <header class="masthead">
+    <div class="masthead-bar">
+      <p class="eyebrow">Migration preflight</p>
+      <p class="eyebrow">Read-only pilot</p>
+    </div>
+    <div class="hero">
+      <svg class="route-illustration" aria-hidden="true" focusable="false" viewBox="0 0 360 132" fill="none" stroke="currentColor">
+        <path class="trace" d="M12 98H74L111 61H188L225 24H348M58 120H124L163 81H235L274 42H348M98 120H192L225 87H294L326 55H348" stroke-dasharray="3 5"/>
+        <path d="M40 104H100L139 65H202L241 26H317" stroke-width="1.5"/>
+        <circle cx="40" cy="104" r="7" fill="var(--cp-bg)"/>
+        <circle cx="317" cy="26" r="7" fill="var(--cp-bg)"/>
+        <path d="M36 104H44M40 100V108M313 26H321M317 22V30"/>
+        <path class="trace" d="M12 28H33M12 28V49M348 104H327M348 104V83"/>
+      </svg>
+      <div>
+        <h1>Fabric Move Advisor</h1>
+        <p>Find cross-region workspace blockers and build a handoff without changing Fabric.</p>
+        {% if not fabric_picker and mode != 'delegated' %}
+        <div class="hero-actions">
+          {% if entra_live %}
+          <form method="get" action="/fabric">
+            <button class="primary" type="submit" aria-describedby="entra-help">Sign in with Microsoft Entra</button>
+          </form>
+          {% endif %}
+          {% if mode == 'demo' %}
+          <form method="post" action="/">
+            <input type="hidden" name="mode" value="demo">
+            <button type="submit" name="output" value="runbook">Download demo runbook</button>
+          </form>
+          {% endif %}
+          <a href="#inventory-form">Use your inventory</a>
+        </div>
+        {% if entra_live %}
+        <small id="entra-help">Use your work account to assess Fabric workspaces you can access.</small>
+        {% endif %}
+        {% endif %}
+      </div>
+      <div class="route" aria-hidden="true"><span>Source</span><span class="route-track"></span><span>Destination</span></div>
+    </div>
   </header>
-  <div id="assessment-result" aria-live="polite">
-  {% if error %}<p class="card error" role="alert">{{ error }}</p>{% endif %}
+  <div id="assessment-result" aria-live="polite">{% if error %}<p class="card error" role="alert">{{ error }}</p>{% endif %}
+  {% if mode == 'delegated' %}<p><a href="/fabric">Back to workspace selection</a></p>{% endif %}
   {% if result %}
+  {% set groups = [('Eligible', 'Eligible'), ('Review', 'Needs review'), ('Blocked', 'Not eligible')] %}
   <section class="card" aria-labelledby="verdict">
     <p class="eyebrow">{{ result.origin }}</p>
     <h2 id="verdict">{{ result.verdict }}</h2>
     <p>{{ result.name }} | {{ result.source or 'Unknown source region' }} to {{ result.destination or 'Unknown destination region' }}</p>
+    {% if live_selection %}
+    <div class="actions">
+      <button type="button" id="download-assessment-log" data-log='{{ scan_log | tojson }}'>Download assessment log</button>
+      <form method="post" action="/">
+        <input type="hidden" name="mode" value="delegated">
+        <input type="hidden" name="source" value="{{ live_selection.source }}">
+        <input type="hidden" name="destination" value="{{ live_selection.destination }}">
+        <button type="submit" name="output" value="zip">Download workspace ZIP</button>
+        <button type="submit" name="output" value="inventory">Download inventory JSON</button>
+        <button type="submit" name="output" value="runbook">Download runbook</button>
+      </form>
+    </div>
+    {% else %}
     <p>Click <strong>Download workspace ZIP</strong> below for the scripts and per-item guides. The standalone runbook is Markdown only.</p>
-    <div class="summary">{% for status, count in result.counts.items() %}<span class="stat"><strong>{{ count }}</strong> {{ status }}</span>{% endfor %}</div>
+    {% endif %}
+    <div class="summary">{% for status, label in groups %}<span class="stat" data-status="{{ status }}"><strong>{{ result.counts[status] }}</strong> {{ label }}</span>{% endfor %}</div>
     <ul>{% for blocker in result.blockers %}<li><strong>{{ blocker }}</strong></li>{% endfor %}
       {% for warning in result.warnings %}<li>{{ warning }}</li>{% endfor %}</ul>
-    <div class="table-wrap">
+    <div class="table-wrap" role="region" aria-label="Item assessment results" tabindex="0">
       <table>
         <thead><tr><th>Item</th><th>Status</th><th>Evidence</th><th>Definition</th><th>Next action</th><th>In the ZIP</th></tr></thead>
-        <tbody>
-        {% for row in result.rows %}
-          <tr><td>{{ row.name }}<br><small>{{ row.kind }}</small></td><td>{{ row.status }}</td><td>{{ row.reason }}</td><td>{{ row.definition }}</td><td>{{ row.action }}</td><td>{{ row.helpers | join(', ') if row.helpers else ('Managed staging: guide only' if row.managed else 'Guide only') }}</td></tr>
-        {% endfor %}
+        {% for status, label in groups if result.counts[status] %}
+        <tbody data-status="{{ status }}">
+          <tr class="group-heading"><th scope="rowgroup" colspan="6">{{ label }}</th></tr>
+          {% for row in result.rows if row.status == status %}
+          <tr><td>{{ row.name }}<br><small>{{ row.kind }}</small></td><td>{{ label }}</td><td>{{ row.reason }}</td><td>{{ row.definition }}</td><td>{{ row.action }}</td><td>{{ row.helpers | join(', ') if row.helpers else ('Managed staging: guide only' if row.managed else 'Guide only') }}</td></tr>
+          {% endfor %}
         </tbody>
+        {% endfor %}
       </table>
     </div>
   </section>
-  {% endif %}
-  </div>
-  <div class="grid">
+  {% endif %}</div>
+  <div class="intake">
+    {% if entra_live and fabric_picker %}
+    <section class="card connect">
+      <p class="eyebrow">01 / Live inventory</p>
+      <h2>Select your workspaces</h2>
+      <p>The app reads inventory only and does not change Fabric.</p>
+      {% if workspaces | default([]) | length >= 2 %}
+      <form method="post" action="/">
+        <input type="hidden" name="mode" value="delegated">
+        {% for field, label in [('source', 'Source workspace'), ('destination', 'Destination workspace')] %}
+        <label>{{ label }}
+          <select name="{{ field }}" required>
+            {% if field == 'destination' %}<option value="">Select a different workspace</option>{% endif %}
+            {% for id, name, region in workspaces %}<option value="{{ id }}">{{ name }} - {{ region or 'Region unavailable' }} ({{ id }})</option>{% endfor %}
+          </select>
+        </label>
+        {% endfor %}
+        <button class="primary" type="submit">Assess live workspaces</button>
+        <button type="submit" name="output" value="zip">Download live workspace ZIP</button>
+        <button type="submit" name="output" value="inventory">Download live inventory JSON</button>
+      </form>
+      {% elif not error %}
+      <p>Two accessible workspaces are needed to assess a route.</p>
+      {% endif %}
+      <p><a href="/.auth/logout?post_logout_redirect_uri=%2F">Sign out</a></p>
+    </section>
+    {% endif %}
     <section class="card">
+      <p class="eyebrow">{{ '02 / ' if entra_live and fabric_picker else '' }}Offline inventory</p>
       <h2>Try the demo or use your inventory</h2>
       <form id="inventory-form" method="post" enctype="multipart/form-data">
         <label>Inventory JSON <input type="file" name="inventory" accept=".json,application/json"></label>
@@ -165,6 +296,15 @@ th { background: var(--cp-surface-soft); }
 <script>
   const form = document.getElementById("inventory-form");
   const result = document.getElementById("assessment-result");
+  result.addEventListener("click", event => {
+    if (event.target.id !== "download-assessment-log") return;
+    const url = URL.createObjectURL(new Blob([event.target.dataset.log], { type: "application/json" }));
+    const link = document.createElement("a");
+    link.href = url;
+    link.download = "fabric-assessment-log.json";
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(url), 1000);
+  });
   form.addEventListener("submit", async event => {
     if (event.submitter?.name === "output") return;
     event.preventDefault();
