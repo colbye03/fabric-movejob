@@ -112,7 +112,9 @@ class FabricClient:
                     item["storageEvidence"] = self.model(source, identifier(item["id"]))
                 except ServiceError as error:
                     warnings.append(f"{item.get('displayName', 'Model')}: {error}")
-            items.append(item)
-        return dict(workspace=workspace, items=items, sourceRegion=source_capacity.get("region"),
+            fields = ("id", "displayName", "type", "workspaceId", "storageEvidence")
+            items.append({field: item[field] for field in fields if field in item})
+        return dict(workspace={field: workspace.get(field) for field in ("id", "displayName")},
+                    items=items, sourceRegion=source_capacity.get("region") or "",
                     destinationWorkspaceId=destination,
-                    destinationRegion=target_capacity.get("region"), inventoryComplete=False), warnings
+                    destinationRegion=target_capacity.get("region") or "", inventoryComplete=False), warnings

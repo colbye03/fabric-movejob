@@ -2,4 +2,6 @@
 __pycache__/
 *.zip
 *.definition.json
+*.inventory.json
+batch-summary.json
 .env

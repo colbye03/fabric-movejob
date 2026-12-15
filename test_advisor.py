@@ -1,12 +1,15 @@
 import csv
 import io
 import json
+import tempfile
 import unittest
 import zipfile
+from pathlib import Path
 from unittest.mock import Mock, patch
 
 from app import create_app
 from assessment import DEMO, assess, workspace_id
+from batch_inventory import export_batch
 from fabric import FabricClient, ServiceError
 from model_operator import convert, redeploy
 
@@ -18,6 +21,33 @@ MODEL = DEMO["items"][0]["id"]
 
 
 class AdvisorTests(unittest.TestCase):
+    def test_batch_keeps_successes_after_failure_and_handles_duplicate_urls(self):
+        second = "00000000-0000-4000-8000-000000000010"
+        failed = "00000000-0000-4000-8000-000000000011"
+        client = Mock()
+        def inventory(source, destination):
+            if source == failed:
+                raise ServiceError("Microsoft service returned HTTP 403.")
+            return {**DEMO, "workspace": {"id": source, "displayName": "Same name"},
+                    "destinationWorkspaceId": destination}, ["Fixture warning"]
+
+        client.inventory.side_effect = inventory
+        url = f"https://app.fabric.microsoft.com/groups/{SOURCE}/list"
+        with tempfile.TemporaryDirectory() as working:
+            output = Path(working) / "new"
+            results = export_batch(client, [url, failed, SOURCE, second], TARGET, output)
+            self.assertEqual([r["status"] for r in results], ["Exported", "Failed", "Skipped", "Exported"])
+            self.assertEqual(client.inventory.call_count, 3)
+            self.assertEqual(json.loads((output / "batch-summary.json").read_text(encoding="utf-8")), results)
+            for entry in (results[0], results[-1]):
+                blob = json.loads((output / entry["inventory"]).read_text(encoding="utf-8"))
+                self.assertEqual(blob["workspace"]["id"], entry["workspaceId"])
+                with zipfile.ZipFile(output / entry["handoff"]) as archive:
+                    self.assertIsNone(archive.testzip())
+                    self.assertIn(b"Fixture warning", archive.read("workspace-runbook.md"))
+            with self.assertRaises(FileExistsError):
+                export_batch(client, [SOURCE], TARGET, output)
+
     def test_generic_dataflow_explains_missing_script_and_confirmed_item_gets_it(self):
         client = create_app().test_client()
         def upload(output, kind):

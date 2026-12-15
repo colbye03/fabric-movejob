@@ -33,7 +33,19 @@ For local live assessment, sign in with `az login` and start `python .\app.py --
 
 The assessment's **In the ZIP** column shows each item's scripts or validation queries. Select **Download workspace ZIP**, not **Download runbook**, to get them. If Fabric lists a flow as `Dataflow`, verify its generation independently and set `type` to `DataflowGen2` in the inventory only if confirmed. A generic Dataflow gets a guide, not the Gen2 helper.
 
-For offline assessment, use **Sample inventory JSON** to see the file format. Collect all pages of [Fabric List Items](https://learn.microsoft.com/en-us/rest/api/fabric/core/items/list-items), then use the optional local enrichment tools to add storage and endpoint evidence. Assess **one source workspace at a time**; batch inventory collection and multi-file upload are not implemented. Keep real inventory metadata local, and use only synthetic or sanitized examples on a public deployment.
+### Export one or more workspaces locally
+
+Run `az login`, then pass up to 25 source workspace URLs or IDs and one shared destination. To paste a longer list, use `--source-file` with a plain text file containing one workspace URL or ID per line.
+
+```powershell
+python .\batch_inventory.py '<source-workspace-url>' '<another-source-id>' `
+  --destination '<destination-workspace-url>' `
+  --output "$HOME\MoveAdvisor-exports"
+```
+
+Use a **new directory outside the repo**. Each successful workspace gets its own uploadable inventory JSON and full migration ZIP. `batch-summary.json` records verdicts, counts, warnings, and errors. Invalid or inaccessible sources do not stop the rest of the batch; duplicate IDs are skipped. The command exits nonzero if any entry fails, even when other exports succeed. Use separate batches for different destinations. This is read-only and does not infer a generic Dataflow's subtype from its name or prove the inventory includes hidden staging.
+
+For manual or offline assessment, **Sample inventory JSON** shows the file format. The web upload still accepts one workspace file at a time. Keep real inventory metadata local, and use only synthetic or sanitized examples on a public deployment.
 
 ## How it works
 
@@ -44,6 +56,7 @@ For offline assessment, use **Sample inventory JSON** to see the file format. Co
 | [planner_content.json](planner_content.json) | Region catalog, workload playbooks, and SQL/KQL templates |
 | [templates/index.html](templates/index.html) | Server-rendered browser UI |
 | [fabric.py](fabric.py) | Local Azure CLI-backed metadata reads; excluded from the Azure build |
+| [batch_inventory.py](batch_inventory.py) | Local batch assessment, inventory exports, and per-workspace handoff ZIPs |
 | [model_operator.py](model_operator.py) | Local-only, preview-first semantic-model conversion and redeployment |
 | [operator-assets](operator-assets) | Downloadable migration helpers; never executed by the server |
 | [build_pilot.py](build_pilot.py) | Explicit allowlist for the Azure deployment ZIP |
